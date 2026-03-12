@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Home Page</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f4f4f4;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+header{
+  background:#333;
+  color:white;
+  padding:15px;
+  text-align:center;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 10px;
+}
+
+.main{
+  flex:1;
+  padding:50px 20px;
+  text-align:center;
+}
+
+.btn{
+  display:inline-block;
+  padding:10px 20px;
+  color:white;
+  text-decoration:none;
+  border-radius:5px;
+  margin:5px;
+}
+
+.btn-login{
+  background:#4CAF50;
+}
+
+.btn-signup{
+  background:#ff5722;
+}
+
+.btn-task{
+  background:#333;
+}
+
+footer{
+  background:#333;
+  color:white;
+  padding:10px;
+  text-align:center;
+}
+
+.task{
+  margin:20px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>My Website</h2>
+
+<nav>
+<a href="home1.html">Home</a>
+<a href="about1.html">About</a>
+<a href="contact1.html">Contact</a>
+
+<a href="login1.html" class="btn btn-login">Login</a>
+<a href="signup1.html" class="btn btn-signup">Signup</a>
+</nav>
+</header>
+
+<div class="main">
+
+<h1>Welcome to My Home Page</h1>
+
+<div class="task">
+<h2 title="This is Task 1">Task 1</h2>
+<a href="task1.html" class="btn btn-task">FUN Quiz</a>
+</div>
+<div class="task">
+<h2 title="This is Task 1">Task 2</h2>
+<a href="task2.html" class="btn btn-task">Add plans</a>
+</div>
+
+<div class="task">
+<h2 title="This is Task 3">Task 3</h2>
+<a href="game.html" class="btn btn-task">Typing Pratice...</a>
+</div>
+
+
+<div class="task">
+<h2 title="This is Task 4">Task 4</h2>
+<a href="task3.html" class="btn btn-task">NotePad</a>
+</div>
+
+<div class="task">
+<h2 title="This is Task 4">Task 5</h2>
+<a href="task4.html" class="btn btn-task">Fun with AI</a>
+</div>
+
+<p>This is a simple homepage created using HTML and CSS.</p>
+
+</div>
+
+<footer>
+<p>© 2026 My Website</p>
+</footer>
+
+</body>
+</html>

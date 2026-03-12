@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Quiz Pro | 20 Questions</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .quiz-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 95%;
+            max-width: 600px;
+        }
+
+        .hidden { display: none; }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            margin: 1.5rem 0;
+        }
+
+        button {
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f5f3ff;
+        }
+
+        button.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .nav-btn {
+            flex: 1;
+            text-align: center;
+            background: #f1f5f9;
+            border: none;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            text-align: center;
+        }
+
+        .primary-btn:hover { background: var(--primary-dark); color: white; }
+
+        #timer-display.warning { color: var(--danger); animation: shake 0.5s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-card">
+        <div id="start-screen" class="view">
+            <h1 style="margin-top:0">Master Quiz</h1>
+            <p>20 Questions • 15s Per Question • Local Storage Tracking</p>
+            <button id="start-btn" class="primary-btn">Begin Assessment</button>
+        </div>
+
+        <div id="quiz-screen" class="view hidden">
+            <div class="stats-bar">
+                <span id="q-count">Question 1/20</span>
+                <span id="timer-display">Time: 15s</span>
+            </div>
+            <div class="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+            <h2 id="question-text" style="font-size: 1.25rem;">Question text goes here?</h2>
+            <div id="answer-grid" class="grid"></div>
+            
+            <div class="controls">
+                <button id="prev-btn" class="nav-btn">← Previous</button>
+                <button id="next-btn" class="nav-btn" style="background: var(--primary); color: white;">Next →</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="view hidden">
+            <h2 style="margin-top:0">Results</h2>
+            <div style="font-size: 3rem; font-weight: 800; color: var(--primary); margin: 1rem 0;">
+                <span id="final-score">0</span><span style="font-size: 1rem; color: #64748b;">/200</span>
+            </div>
+            <button id="restart-btn" class="primary-btn">Try Again</button>
+            <div style="margin-top: 2rem; text-align: left;">
+                <h4 style="margin-bottom: 0.5rem;">History</h4>
+                <ul id="score-history" style="padding-left: 1.2rem; color: #64748b; font-size: 0.9rem;"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Which language runs in a web browser?", a: ["Java", "C", "Python", "JavaScript"], correct: 3 },
+            { q: "What does CSS stand for?", a: ["Cascading Style Sheets", "Colored Style Sheets", "Creative Style System", "Computer Style Sheets"], correct: 0 },
+            { q: "What does HTML stand for?", a: ["Hypertext Markup Language", "Hyperlink Text Markup Language", "Home Tool Markup Language", "Hyperlinking Text Management"], correct: 0 },
+            { q: "Which symbol is used for comments in JS?", a: ["//", "", "/* */", "Both // and /* */"], correct: 3 },
+            { q: "Which property is used to change background color?", a: ["color", "bgcolor", "background-color", "fill"], correct: 2 },
+            { q: "How do you create a function in JS?", a: ["function myFunc()", "function:myFunc()", "create function()", "fn myFunc()"], correct: 0 },
+            { q: "Which HTML tag is used for the largest heading?", a: ["<h6>", "<head>", "<h1>", "<heading>"], correct: 2 },
+            { q: "What is the default value of a boolean in JS?", a: ["true", "false", "undefined", "null"], correct: 1 },
+            { q: "Which array method adds an item to the end?", a: ["pop()", "shift()", "push()", "unshift()"], correct: 2 },
+            { q: "Which operator is used for strict equality?", a: ["=", "==", "===", "!="], correct: 2 },
+            { q: "How do you select an element by ID in CSS?", a: [".id", "#id", "id:", "*id"], correct: 1 },
+            { q: "Which event occurs when a user clicks an element?", a: ["onmouseclick", "onchange", "onclick", "onhover"], correct: 2 },
+            { q: "Is JavaScript case-sensitive?", a: ["Yes", "No", "Only for variables", "Only for functions"], correct: 0 },
+            { q: "How do you write an IF statement in JS?", a: ["if i = 5", "if i == 5 then", "if (i == 5)", "if i = 5 then"], correct: 2 },
+            { q: "Which HTML attribute specifies an inline style?", a: ["font", "styles", "style", "class"], correct: 2 },
+            { q: "What is the correct way to write a JS array?", a: ["var colors = 1:(red), 2:(blue)", "var colors = ['red', 'green']", "var colors = 'red', 'blue'", "var colors = (1:'red')"], correct: 1 },
+            { q: "How do you round 7.25 to the nearest integer?", a: ["Math.rnd(7.25)", "Math.round(7.25)", "round(7.25)", "Math.floor(7.25)"], correct: 1 },
+            { q: "Which tag is used for a line break?", a: ["<break>", "<lb>", "<br>", "<hr>"], correct: 2 },
+            { q: "Which tool can you use to inspect web elements?", a: ["Command Line", "Browser DevTools", "Photoshop", "Excel"], correct: 1 },
+            { q: "What year was JavaScript launched?", a: ["1996", "1995", "1994", "2000"], correct: 1 }
+        ];
+
+        let currentIdx = 0;
+        let timer;
+        let timeLeft = 15;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        // Elements
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        };
+
+        // Initialize
+        startBtn.onclick = startQuiz;
+        restartBtn.onclick = startQuiz;
+        nextBtn.onclick = () => moveQuestion(1);
+        prevBtn.onclick = () => moveQuestion(-1);
+
+        function startQuiz() {
+            currentIdx = 0;
+            userAnswers.fill(null);
+            showView('quiz');
+            showQuestion();
+            displayHistory();
+        }
+
+        function showQuestion() {
+            clearInterval(timer);
+            timeLeft = 15;
+            updateTimerDisplay();
+
+            const q = questions[currentIdx];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('q-count').innerText = `Question ${currentIdx + 1}/${questions.length}`;
+            
+            // Progress bar
+            const progress = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            // Answer grid
+            const grid = document.getElementById('answer-grid');
+            grid.innerHTML = '';
+            q.a.forEach((ans, i) => {
+                const btn = document.createElement('button');
+                btn.innerText = ans;
+                if (userAnswers[currentIdx] === i) btn.classList.add('selected');
+                btn.onclick = () => {
+                    userAnswers[currentIdx] = i;
+                    showQuestion(); // re-render to show selection
+                };
+                grid.appendChild(btn);
+            });
+
+            // Nav visibility
+            prevBtn.style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+            nextBtn.innerText = currentIdx === questions.length - 1 ? 'Finish Quiz' : 'Next →';
+
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) moveQuestion(1);
+            }, 1000);
+        }
+
+        function moveQuestion(step) {
+            if (currentIdx + step >= questions.length) {
+                endQuiz();
+            } else if (currentIdx + step >= 0) {
+                currentIdx += step;
+                showQuestion();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            display.innerText = `Time: ${timeLeft}s`;
+            display.classList.toggle('warning', timeLeft < 5);
+        }
+
+        function endQuiz() {
+            clearInterval(timer);
+            showView('result');
+            
+            // Calculate score (10 points per correct answer)
+            const score = userAnswers.reduce((acc, ans, i) => {
+                return ans === questions[i].correct ? acc + 10 : acc;
+            }, 0);
+
+            document.getElementById('final-score').innerText = score;
+            saveScore(score);
+        }
+
+        function showView(viewName) {
+            Object.keys(screens).forEach(key => {
+                screens[key].classList.toggle('hidden', key !== viewName);
+            });
+        }
+
+        function saveScore(score) {
+            const history = JSON.parse(localStorage.getItem('quizHistory')) || [];
+            history.unshift({ score, date: new Date().toLocaleDateString() });
+            localStorage.setItem('quizHistory', JSON.stringify(history.slice(0, 5)));
+            displayHistory();
+        }
+
+        function displayHistory() {
+            const history = JSON.parse(localStorage.getItem('quizHistory')) || [];
+            const list = document.getElementById('score-history');
+            list.innerHTML = history.map(h => `<li>${h.date}: <strong>${h.score} pts</strong></li>`).join('');
+        }
+    </script>
+</body>
+</html>

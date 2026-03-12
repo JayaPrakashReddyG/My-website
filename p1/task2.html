@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar Planner</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+    }
+
+    header {
+      background: #333;
+      color: white;
+      padding: 15px;
+    }
+
+    .calendar-container {
+      width: 400px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px gray;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .calendar-header button {
+      background: #333;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .calendar-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .days, .dates {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .days div {
+      font-weight: bold;
+      color: #333;
+      padding: 10px 0;
+    }
+
+    .dates div {
+      padding: 12px;
+      background: #eee;
+      border-radius: 5px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .dates div:hover {
+      background: #ddd;
+    }
+
+    .today {
+      background: #4CAF50 !important;
+      color: white;
+      font-weight: bold;
+    }
+
+    .has-plan {
+      background: #ffcc80 !important;
+      font-weight: bold;
+    }
+
+    .today.has-plan {
+      background: #ff9800 !important;
+      color: white;
+    }
+
+    .plan-box {
+      width: 400px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px gray;
+      text-align: left;
+    }
+
+    .plan-box h3 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .plan-box input,
+    .plan-box textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    .plan-box button {
+      padding: 10px 15px;
+      border: none;
+      background: #333;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-right: 10px;
+    }
+
+    .selected-date {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    #savedPlan {
+      margin-top: 15px;
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 5px;
+      min-height: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>My Calendar Planner</h1>
+  </header>
+
+  <div class="calendar-container">
+    <div class="calendar-header">
+      <button onclick="changeMonth(-1)">Prev</button>
+      <h2 id="monthYear"></h2>
+      <button onclick="changeMonth(1)">Next</button>
+    </div>
+
+    <div class="days">
+      <div>Sun</div>
+      <div>Mon</div>
+      <div>Tue</div>
+      <div>Wed</div>
+      <div>Thu</div>
+      <div>Fri</div>
+      <div>Sat</div>
+    </div>
+
+    <div class="dates" id="dates"></div>
+  </div>
+
+  <div class="plan-box">
+    <h3>Add Your Plan</h3>
+    <div class="selected-date" id="selectedDateText">Select a date</div>
+
+    <input type="text" id="planTitle" placeholder="Enter plan title">
+    <textarea id="planText" rows="4" placeholder="Enter your plan details"></textarea>
+
+    <button onclick="savePlan()">Save Plan</button>
+    <button onclick="deletePlan()">Delete Plan</button>
+
+    <div id="savedPlan"></div>
+  </div>
+
+  <script>
+    let currentDate = new Date();
+    let selectedDate = null;
+
+    function formatDate(year, month, day) {
+      const mm = String(month + 1).padStart(2, '0');
+      const dd = String(day).padStart(2, '0');
+      return `${year}-${mm}-${dd}`;
+    }
+
+    function renderCalendar() {
+      const monthYear = document.getElementById("monthYear");
+      const dates = document.getElementById("dates");
+
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+
+      const today = new Date();
+      const todayString = formatDate(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      );
+
+      monthYear.textContent = currentDate.toLocaleString("default", {
+        month: "long",
+        year: "numeric"
+      });
+
+      dates.innerHTML = "";
+
+      for (let i = 0; i < firstDay; i++) {
+        dates.innerHTML += "<div></div>";
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateKey = formatDate(year, month, day);
+        const plans = JSON.parse(localStorage.getItem("plans")) || {};
+        let className = "";
+
+        if (dateKey === todayString) {
+          className += "today ";
+        }
+
+        if (plans[dateKey]) {
+          className += "has-plan";
+        }
+
+        dates.innerHTML += `
+          <div class="${className.trim()}" onclick="selectDate('${dateKey}')">
+            ${day}
+          </div>
+        `;
+      }
+    }
+
+    function changeMonth(value) {
+      currentDate.setMonth(currentDate.getMonth() + value);
+      renderCalendar();
+    }
+
+    function selectDate(dateKey) {
+      selectedDate = dateKey;
+      document.getElementById("selectedDateText").textContent = "Selected Date: " + dateKey;
+
+      const plans = JSON.parse(localStorage.getItem("plans")) || {};
+      const savedPlan = plans[selectedDate];
+
+      if (savedPlan) {
+        document.getElementById("planTitle").value = savedPlan.title;
+        document.getElementById("planText").value = savedPlan.text;
+        document.getElementById("savedPlan").innerHTML =
+          "<b>Saved Plan:</b><br><b>Title:</b> " + savedPlan.title + "<br><b>Details:</b> " + savedPlan.text;
+      } else {
+        document.getElementById("planTitle").value = "";
+        document.getElementById("planText").value = "";
+        document.getElementById("savedPlan").innerHTML = "No plan added for this date.";
+      }
+    }
+
+    function savePlan() {
+      if (!selectedDate) {
+        alert("Please select a date first.");
+        return;
+      }
+
+      const title = document.getElementById("planTitle").value.trim();
+      const text = document.getElementById("planText").value.trim();
+
+      if (title === "" && text === "") {
+        alert("Please enter a plan.");
+        return;
+      }
+
+      const plans = JSON.parse(localStorage.getItem("plans")) || {};
+      plans[selectedDate] = { title, text };
+      localStorage.setItem("plans", JSON.stringify(plans));
+
+      document.getElementById("savedPlan").innerHTML =
+        "<b>Saved Plan:</b><br><b>Title:</b> " + title + "<br><b>Details:</b> " + text;
+
+      alert("Plan saved successfully.");
+      renderCalendar();
+    }
+
+    function deletePlan() {
+      if (!selectedDate) {
+        alert("Please select a date first.");
+        return;
+      }
+
+      const plans = JSON.parse(localStorage.getItem("plans")) || {};
+
+      if (plans[selectedDate]) {
+        delete plans[selectedDate];
+        localStorage.setItem("plans", JSON.stringify(plans));
+        document.getElementById("planTitle").value = "";
+        document.getElementById("planText").value = "";
+        document.getElementById("savedPlan").innerHTML = "Plan deleted.";
+        alert("Plan deleted successfully.");
+        renderCalendar();
+      } else {
+        alert("No plan found for this date.");
+      }
+    }
+
+    function showTodayReminder() {
+      const today = new Date();
+      const todayKey = formatDate(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      );
+
+      const plans = JSON.parse(localStorage.getItem("plans")) || {};
+
+      if (plans[todayKey]) {
+        alert(
+          "Reminder for Today\\n\\nTitle: " +
+          plans[todayKey].title +
+          "\\nDetails: " +
+          plans[todayKey].text
+        );
+      }
+    }
+
+    renderCalendar();
+    showTodayReminder();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Narrative Typing Assessment</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; color: #334155; padding: 40px; display: flex; justify-content: center; }
+        .container { width: 700px; background: white; padding: 3rem; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        #story-display { font-size: 1.25rem; line-height: 1.8; margin-bottom: 2rem; color: #64748b; }
+        .correct { color: #0f172a; border-bottom: 2px solid #22c55e; }
+        .incorrect { color: #ef4444; background: #fee2e2; }
+        #typing-input { width: 100%; height: 120px; font-size: 1.1rem; padding: 15px; border: 2px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem; }
+        .stats { margin-top: 1.5rem; display: flex; gap: 20px; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Professional Narrative Assessment</h2>
+    <div id="story-display"></div>
+    <textarea id="typing-input" placeholder="Begin typing the story above to start..."></textarea>
+    <div class="stats">
+        <div>WPM: <span id="wpm">0</span></div>
+        <div>Accuracy: <span id="accuracy">100</span>%</div>
+        <div>Progress: <span id="progress">1</span>/5 Paragraphs</div>
+    </div>
+</div>
+
+<script>
+    const story = [
+        "In the quiet hum of the modern data center, engineers monitor the pulsing veins of global infrastructure. Every millisecond represents a transaction, a connection, or a vital packet of information traversing the globe.",
+        "Precision is not merely a goal; it is a fundamental requirement of the craft. A single misplaced character in a thousand lines of code can result in catastrophic failure, necessitating a culture of constant verification.",
+        "As the sun sets, the rhythm of development shifts toward collaborative review. Teams communicate across time zones, refining complex systems to ensure the highest degree of reliability for the end user.",
+        "The evolution of technology requires a persistent dedication to learning. Developers often find themselves navigating uncharted waters, where the tools of yesterday are rapidly replaced by the innovations of tomorrow.",
+        "Ultimately, the goal is to create seamless experiences. When the final build deploys and the systems stabilize, it is the invisible, meticulous work of the team that allows the world to operate in perfect harmony."
+    ];
+
+    let currentPara = 0;
+    let startTime = null;
+    let totalCorrect = 0;
+    let totalTyped = 0;
+
+    const storyDisplay = document.getElementById('story-display');
+    const typingInput = document.getElementById('typing-input');
+    const wpmDisplay = document.getElementById('wpm');
+    const accDisplay = document.getElementById('accuracy');
+
+    function loadParagraph() {
+        const text = story[currentPara];
+        storyDisplay.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
+        typingInput.value = "";
+        document.getElementById('progress').innerText = currentPara + 1;
+    }
+
+    typingInput.addEventListener('input', () => {
+        if (!startTime) startTime = new Date();
+
+        const textArray = story[currentPara].split('');
+        const inputArray = typingInput.value.split('');
+        let mistakes = 0;
+
+        // Visual feedback logic
+        const spans = storyDisplay.querySelectorAll('span');
+        inputArray.forEach((char, index) => {
+            if (index < spans.length) {
+                if (char === textArray[index]) {
+                    spans[index].className = 'correct';
+                } else {
+                    spans[index].className = 'incorrect';
+                    mistakes++;
+                }
+            }
+        });
+
+        // Clear remaining spans if user deletes
+        for (let i = inputArray.length; i < spans.length; i++) {
+            spans[i].className = '';
+        }
+
+        // Calculate metrics
+        const timeElapsed = (new Date() - startTime) / 60000;
+        const wpm = Math.round((inputArray.length / 5) / timeElapsed || 0);
+        wpmDisplay.innerText = wpm;
+        
+        const accuracy = Math.round(((inputArray.length - mistakes) / Math.max(inputArray.length, 1)) * 100);
+        accDisplay.innerText = accuracy;
+
+        // Check for completion
+        if (typingInput.value === story[currentPara]) {
+            currentPara++;
+            if (currentPara < story.length) {
+                loadParagraph();
+            } else {
+                alert(`Assessment Complete! Final WPM: ${wpmDisplay.innerText}`);
+                location.reload();
+            }
+        }
+    });
+
+    loadParagraph();
+</script>
+</body>
+</html>
